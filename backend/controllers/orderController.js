@@ -409,6 +409,29 @@ const rescheduleOrder = async (req, res) => {
   }
 };
 
+// @route DELETE /api/orders/:id (admin only)
+// Removes the order and its tracking history entirely. This is the only
+// path that can remove an order - customers and agents can never delete one,
+// only progress its status.
+const deleteOrder = async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.status(404).json({ message: 'Order not found' });
+
+    // Free up the assigned agent's active-order slot if the order was still active
+    if (order.assignedAgent && !['Delivered', 'Failed'].includes(order.currentStatus)) {
+      await User.findByIdAndUpdate(order.assignedAgent, { $inc: { 'agentProfile.activeOrderCount': -1 } });
+    }
+
+    await TrackingHistory.deleteMany({ order: order._id });
+    await order.deleteOne();
+
+    res.json({ message: `Order ${order.orderNumber} deleted` });
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to delete order', error: err.message });
+  }
+};
+
 module.exports = {
   previewCharge,
   createOrder,
@@ -418,4 +441,5 @@ module.exports = {
   getOrderById,
   updateOrderStatus,
   rescheduleOrder,
+  deleteOrder,
 };

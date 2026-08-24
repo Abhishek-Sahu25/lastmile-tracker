@@ -23,6 +23,14 @@ const userSchema = new mongoose.Schema(
       },
       // how many active (not yet Delivered/Failed) orders this agent currently holds
       activeOrderCount: { type: Number, default: 0 },
+      // Self-applied agents start 'pending' and cannot log in until an admin
+      // approves them. Agents created directly by an admin (via /api/users)
+      // are auto-approved, since an admin creating the account IS the approval.
+      applicationStatus: {
+        type: String,
+        enum: ['pending', 'approved', 'rejected'],
+        default: 'approved',
+      },
     },
   },
   { timestamps: true }

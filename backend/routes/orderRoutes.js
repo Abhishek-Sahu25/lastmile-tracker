@@ -9,6 +9,7 @@ const {
   getOrderById,
   updateOrderStatus,
   rescheduleOrder,
+  deleteOrder,
 } = require('../controllers/orderController');
 const { protect, authorize } = require('../middleware/auth');
 
@@ -33,5 +34,8 @@ router.patch('/:id/status', protect, authorize('delivery_agent', 'admin'), updat
 
 // Reschedule after failed delivery - customer only
 router.patch('/:id/reschedule', protect, authorize('customer'), rescheduleOrder);
+
+// Delete an order - admin only, the ONLY role that can ever delete an order
+router.delete('/:id', protect, authorize('admin'), deleteOrder);
 
 module.exports = router;

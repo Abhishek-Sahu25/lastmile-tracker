@@ -1,10 +1,13 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import Navbar from './components/common/Navbar';
+import Footer from './components/common/Footer';
 import ProtectedRoute from './components/common/ProtectedRoute';
 
+import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import AgentApply from './pages/AgentApply';
 
 import CustomerDashboard from './pages/customer/Dashboard';
 import PlaceOrder from './pages/customer/PlaceOrder';
@@ -17,12 +20,12 @@ import AdminZones from './pages/admin/Zones';
 import AdminRateCards from './pages/admin/RateCards';
 import AdminAgents from './pages/admin/Agents';
 
-// Sends a logged-in user to their role's home page; sends a logged-out
-// user to login. Used for the "/" route.
-const HomeRedirect = () => {
+// Shows the public landing page for logged-out visitors; sends a
+// logged-in user straight to their role's dashboard instead.
+const HomeRoute = () => {
   const { user, loading } = useAuth();
   if (loading) return null;
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Landing />;
   if (user.role === 'customer') return <Navigate to="/customer/dashboard" replace />;
   if (user.role === 'delivery_agent') return <Navigate to="/agent/dashboard" replace />;
   if (user.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
@@ -31,20 +34,21 @@ const HomeRedirect = () => {
 
 function App() {
   return (
-    <>
+    <div className="app-shell">
       <Navbar />
-      <div style={{ maxWidth: 960, margin: '0 auto', padding: '24px 16px' }}>
+      <div style={{ flex: 1 }}>
         <Routes>
-          <Route path="/" element={<HomeRedirect />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/" element={<HomeRoute />} />
+          <Route path="/login" element={<div className="page-content"><Login /></div>} />
+          <Route path="/register" element={<div className="page-content"><Register /></div>} />
+          <Route path="/apply-agent" element={<AgentApply />} />
 
           {/* Customer routes */}
           <Route
             path="/customer/dashboard"
             element={
               <ProtectedRoute allowedRoles={['customer']}>
-                <CustomerDashboard />
+                <div className="page-content"><CustomerDashboard /></div>
               </ProtectedRoute>
             }
           />
@@ -52,7 +56,7 @@ function App() {
             path="/customer/place-order"
             element={
               <ProtectedRoute allowedRoles={['customer']}>
-                <PlaceOrder />
+                <div className="page-content"><PlaceOrder /></div>
               </ProtectedRoute>
             }
           />
@@ -60,7 +64,7 @@ function App() {
             path="/customer/orders/:id"
             element={
               <ProtectedRoute allowedRoles={['customer']}>
-                <TrackOrder />
+                <div className="page-content"><TrackOrder /></div>
               </ProtectedRoute>
             }
           />
@@ -70,7 +74,7 @@ function App() {
             path="/agent/dashboard"
             element={
               <ProtectedRoute allowedRoles={['delivery_agent']}>
-                <AgentDashboard />
+                <div className="page-content"><AgentDashboard /></div>
               </ProtectedRoute>
             }
           />
@@ -80,7 +84,7 @@ function App() {
             path="/admin/dashboard"
             element={
               <ProtectedRoute allowedRoles={['admin']}>
-                <AdminDashboard />
+                <div className="page-content"><AdminDashboard /></div>
               </ProtectedRoute>
             }
           />
@@ -88,7 +92,7 @@ function App() {
             path="/admin/zones"
             element={
               <ProtectedRoute allowedRoles={['admin']}>
-                <AdminZones />
+                <div className="page-content"><AdminZones /></div>
               </ProtectedRoute>
             }
           />
@@ -96,7 +100,7 @@ function App() {
             path="/admin/ratecards"
             element={
               <ProtectedRoute allowedRoles={['admin']}>
-                <AdminRateCards />
+                <div className="page-content"><AdminRateCards /></div>
               </ProtectedRoute>
             }
           />
@@ -104,15 +108,16 @@ function App() {
             path="/admin/agents"
             element={
               <ProtectedRoute allowedRoles={['admin']}>
-                <AdminAgents />
+                <div className="page-content"><AdminAgents /></div>
               </ProtectedRoute>
             }
           />
 
-          <Route path="*" element={<div>Page not found</div>} />
+          <Route path="*" element={<div className="page-content">Page not found</div>} />
         </Routes>
       </div>
-    </>
+      <Footer />
+    </div>
   );
 }
 

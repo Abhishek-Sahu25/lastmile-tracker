@@ -67,6 +67,17 @@ const OrdersTable = () => {
     }
   };
 
+  const handleDelete = async (order) => {
+    const confirmed = window.confirm(`Permanently delete order ${order.orderNumber}? This cannot be undone.`);
+    if (!confirmed) return;
+    try {
+      await axiosClient.delete(`/orders/${order._id}`);
+      loadOrders();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to delete order');
+    }
+  };
+
   return (
     <div>
       <h2>All Orders</h2>
@@ -134,6 +145,8 @@ const OrdersTable = () => {
                   <option value="">Override status...</option>
                   {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
+
+                <button onClick={() => handleDelete(order)} style={deleteBtn}>Delete Order</button>
               </div>
             </div>
           ))}
@@ -150,5 +163,6 @@ const badge = { color: '#fff', fontSize: 12, padding: '4px 10px', borderRadius: 
 const actionsRow = { display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' };
 const smallBtn = { padding: '6px 14px', background: '#1a1a2e', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer', fontSize: 13 };
 const smallSelect = { padding: 6, border: '1px solid #ccc', borderRadius: 4, fontSize: 13 };
+const deleteBtn = { padding: '6px 14px', background: 'transparent', color: '#dc3545', border: '1px solid #dc3545', borderRadius: 4, cursor: 'pointer', fontSize: 13, marginLeft: 'auto' };
 
 export default OrdersTable;

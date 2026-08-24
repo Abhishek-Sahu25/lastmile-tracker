@@ -15,7 +15,7 @@ const Register = () => {
     setSubmitting(true);
     try {
       await register(form.name, form.email, form.password, form.phone);
-      navigate('/customer/dashboard'); // public registration is always role=customer
+      navigate('/customer/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed');
     } finally {
@@ -24,29 +24,35 @@ const Register = () => {
   };
 
   return (
-    <div style={{ maxWidth: 360, margin: '40px auto' }}>
-      <h2>Register</h2>
-      <p style={{ fontSize: 13, color: '#666' }}>
-        Creates a customer account. Agent/admin accounts are created by an admin.
-      </p>
-      <form onSubmit={handleSubmit}>
-        <input placeholder="Full name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required style={inputStyle} />
-        <input type="email" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required style={inputStyle} />
-        <input placeholder="Phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} style={inputStyle} />
-        <input type="password" placeholder="Password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required style={inputStyle} />
-        {error && <p style={{ color: 'red', fontSize: 13 }}>{error}</p>}
-        <button type="submit" disabled={submitting} style={btnStyle}>
-          {submitting ? 'Creating account...' : 'Register'}
+    <div style={{ maxWidth: 400, margin: '40px auto' }}>
+      <span className="eyebrow">Get started</span>
+      <h2 style={{ marginTop: 8, marginBottom: 4 }}>Create your account</h2>
+      <p style={{ marginBottom: 20 }}>Creates a customer account. Agent access is applied for separately.</p>
+
+      <form onSubmit={handleSubmit} className="card" style={{ padding: 24 }}>
+        <label className="field-label">Full name</label>
+        <input className="input" style={{ marginBottom: 14 }} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+
+        <label className="field-label">Email</label>
+        <input type="email" className="input" style={{ marginBottom: 14 }} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
+
+        <label className="field-label">Phone</label>
+        <input className="input" style={{ marginBottom: 14 }} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+
+        <label className="field-label">Password</label>
+        <input type="password" className="input" style={{ marginBottom: 18 }} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
+
+        {error && <p style={{ color: 'var(--color-danger)', fontSize: 13, marginBottom: 12 }}>{error}</p>}
+        <button type="submit" disabled={submitting} className="btn btn-primary" style={{ width: '100%' }}>
+          {submitting ? 'Creating account...' : 'Create account'}
         </button>
       </form>
-      <p style={{ fontSize: 13, marginTop: 12 }}>
-        Already have an account? <Link to="/login">Login</Link>
+
+      <p style={{ fontSize: 13, marginTop: 16, textAlign: 'center' }}>
+        Already have an account? <Link to="/login" style={{ color: 'var(--color-accent)' }}>Log in</Link>
       </p>
     </div>
   );
 };
-
-const inputStyle = { display: 'block', width: '100%', padding: 10, marginBottom: 12, boxSizing: 'border-box' };
-const btnStyle = { width: '100%', padding: 10, background: '#1a1a2e', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer' };
 
 export default Register;

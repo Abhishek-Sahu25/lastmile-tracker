@@ -3,6 +3,7 @@ import axiosClient from '../../api/axiosClient';
 
 const AgentManager = () => {
   const [agents, setAgents] = useState([]);
+  const [applications, setApplications] = useState([]);
   const [zones, setZones] = useState([]);
   const [form, setForm] = useState({ name: '', email: '', password: '', phone: '' });
   const [error, setError] = useState('');
@@ -10,6 +11,20 @@ const AgentManager = () => {
 
   // per-agent zone-selection state, keyed by agent id -> array of selected zone ids
   const [zoneSelections, setZoneSelections] = useState({});
+
+  const loadApplications = () => {
+    axiosClient.get('/users/agents/applications', { params: { status: 'pending' } }).then((res) => setApplications(res.data.applications));
+  };
+
+  const reviewApplication = async (id, decision) => {
+    try {
+      await axiosClient.patch(`/users/agents/${id}/review`, { decision });
+      loadApplications();
+      loadAgents();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to review application');
+    }
+  };
 
   const loadAgents = () => {
     axiosClient.get('/users/agents').then((res) => {
@@ -24,6 +39,7 @@ const AgentManager = () => {
 
   useEffect(() => {
     loadAgents();
+    loadApplications();
     axiosClient.get('/zones').then((res) => setZones(res.data.zones));
   }, []);
 
@@ -69,6 +85,26 @@ const AgentManager = () => {
   return (
     <div>
       <h2>Delivery Agents</h2>
+
+      {applications.length > 0 && (
+        <div style={{ ...formBox, borderColor: 'var(--color-warning, #B8860B)', marginBottom: 24 }}>
+          <h3>Pending Applications ({applications.length})</h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {applications.map((app) => (
+              <div key={app._id} style={{ ...card, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div>
+                  <strong>{app.name}</strong>
+                  <p style={{ margin: '2px 0', fontSize: 13, color: '#666' }}>{app.email} · {app.phone}</p>
+                </div>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button onClick={() => reviewApplication(app._id, 'approved')} style={approveBtn}>Approve</button>
+                  <button onClick={() => reviewApplication(app._id, 'rejected')} style={rejectBtn}>Reject</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <form onSubmit={handleCreate} style={formBox}>
         <h3>Add New Agent</h3>
@@ -130,5 +166,7 @@ const availBtn = { padding: '6px 14px', background: '#198754', color: '#fff', bo
 const unavailBtn = { ...availBtn, background: '#6c757d' };
 const zoneChip = { padding: '4px 12px', border: '1px solid #ccc', borderRadius: 14, background: '#fff', cursor: 'pointer', fontSize: 12 };
 const zoneChipActive = { ...zoneChip, background: '#1a1a2e', color: '#fff', borderColor: '#1a1a2e' };
+const approveBtn = { padding: '6px 14px', background: '#198754', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer', fontSize: 13 };
+const rejectBtn = { padding: '6px 14px', background: '#dc3545', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer', fontSize: 13 };
 
 export default AgentManager;
